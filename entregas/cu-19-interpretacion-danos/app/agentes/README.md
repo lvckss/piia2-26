@@ -4,8 +4,10 @@ Sistema multiagente que genera el informe de peritaje (costes, cobertura e
 indemnización) a partir de la salida de detección de daños de PIIA-1
 (`../ml/`) y de los datos del siniestro.
 
-Diseño completo, contrato entre agentes y decisiones tomadas con la empresa:
-[`../../specs/piia2-arquitectura-multiagente.md`](../../docs/piia2-arquitectura-multiagente.md).
+Diseño previo, contrato entre agentes y decisiones tomadas con la empresa:
+[`../../docs/piia2-arquitectura-multiagente.md`](../../docs/piia2-arquitectura-multiagente.md).
+Los contratos vigentes están en [`../../specs/`](../../specs/) y los
+[ADR](../../docs/adr/README.md).
 
 ```text
 agentes/
@@ -15,15 +17,19 @@ agentes/
   comun/                 # Módulo común de equivalencias de reglas de coste (#88): tabla, `regla_efectiva` y pruebas
   informes_reales/       # 30 informes de las salidas reales del Agente 1 en línea de comandos (#84, Víctor)
   #   evaluar_informes.py: comprobaciones de la Parte 1 de la evaluación de punta a punta (#46)
-  orquestador/           # (por crear) integración de los tres agentes con Google ADK (Lucas)
+  orquestador/           # integración de los tres agentes en Python directo (ADR 0007) y servicio de la web (#34, Lucas);
+  #   conserva la prueba de viabilidad con Google ADK (#33)
   ejemplos_contrato/     # JSON de ejemplo del contrato entre agentes, con cifras reales
 ```
 
-Cada subcarpeta tiene su propio `README.md`. Las guías paso a paso están en
-`../../specs/` y organizadas por contenido (no por persona):
-`agente2-costes-cobertura-guia.md`, `agente2-rag-normativa-guia.md`,
-`agente3-informe-guia.md` e `integracion-adk-guia.md`. El reparto y el plan por
-hitos, en `piia2-arquitectura-multiagente.md`.
+La documentación de cada pieza está en el `README.md` de su subcarpeta; el
+arranque del servicio de la web, en la
+[guía de la pestaña Peritaje](../docs/peritaje-ui.md). Las guías paso a paso
+anteriores están en [`../../docs/guias/`](../../docs/guias/), organizadas por
+contenido (no por persona): `agente2-costes-cobertura-guia.md`,
+`agente2-rag-normativa-guia.md`, `agente3-informe-guia.md` e
+`integracion-adk-guia.md`. Conservan ejemplos de versiones previas. El reparto y
+el plan por hitos, en `piia2-arquitectura-multiagente.md`.
 
 ## Paquete de datos de la empresa
 
