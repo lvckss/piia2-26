@@ -5,7 +5,7 @@
 <p>De una foto de daños a un informe de peritaje que se pueda revisar.</p>
 
 <p>
-  <img alt="Estado: en desarrollo" src="https://img.shields.io/badge/estado-en_desarrollo-orange?style=flat-square">
+  <img alt="Estado: prototipo" src="https://img.shields.io/badge/estado-prototipo-orange?style=flat-square">
   <img alt="Python" src="https://img.shields.io/badge/Python-3776AB?style=flat-square&amp;logo=python&amp;logoColor=white">
   <img alt="React y TypeScript" src="https://img.shields.io/badge/React_%2B_TypeScript-20232A?style=flat-square&amp;logo=react&amp;logoColor=61DAFB">
   <img alt="Bun y Hono" src="https://img.shields.io/badge/Bun_%2B_Hono-171717?style=flat-square&amp;logo=bun&amp;logoColor=white">
@@ -14,6 +14,8 @@
 
 <p>
   <a href="#qué-es-el-proyecto">El proyecto</a> ·
+  <a href="#resultados">Resultados</a> ·
+  <a href="#limitaciones-principales">Limitaciones</a> ·
   <a href="#primeros-pasos">Primeros pasos</a> ·
   <a href="ARCHITECTURE.md">Arquitectura</a> ·
   <a href="specs/">Specs</a> ·
@@ -27,7 +29,7 @@
 
 ## Qué es el proyecto
 
-Estamos construyendo un prototipo para ayudar a un perito o tramitador a revisar
+Este prototipo ayuda a un perito o tramitador a revisar
 los daños de un vehículo. Partimos de una foto, contrastamos las detecciones con
 un modelo de visión y calculamos el coste de reparación y la cobertura con las
 reglas de Plexus Tech. El informe reúne los hallazgos, las dudas y las fuentes
@@ -37,7 +39,7 @@ La idea es separar lo que vemos de lo que podemos presupuestar: un daño dudoso
 sigue siendo dudoso, y cada importe sale de la herramienta de costes.
 
 > [!NOTE]
-> El proyecto está en desarrollo. La [pestaña web y la orquestación](https://github.com/lvckss/piia2-26/pull/60) siguen en revisión. Puedes consultar el estado de las piezas en la [arquitectura](ARCHITECTURE.md) y sus instrucciones en [la aplicación](app/README.md).
+> Los tres agentes, el RAG y la [pestaña web de peritaje](app/docs/peritaje-ui.md) están integrados en `main`. La web funciona como demo con las detecciones ya exportadas de 500 imágenes: no ejecuta el detector, y [parte de su especificación sigue sin acreditar](docs/limitaciones.md#web-de-peritaje-34). Los [resultados](#resultados) se midieron sobre la versión [`66942ac`](https://github.com/lvckss/piia2-26/commit/66942acfc784d67dd2f3974ff6da93fff4fc0e98). La tabla de estado de la [arquitectura](ARCHITECTURE.md) es del 18 de noviembre, anterior a esa integración.
 
 <details>
 <summary>Por qué estamos trabajando en esto</summary>
@@ -56,7 +58,7 @@ El destinatario es una persona que revisa el siniestro. El prototipo no sustituy
 
 **Foto → detecciones → hallazgos → presupuestos y fuentes → informe Markdown.**
 
-El recorrido que estamos preparando combina la detección de PIIA1, los tres
+El recorrido combina la detección de PIIA1, los tres
 agentes y la herramienta de la empresa. El informe separa dos escenarios: solo
 daños confirmados y confirmados más pendientes presupuestables.
 
@@ -70,12 +72,12 @@ El recorrido objetivo es:
 3. **Proponer una categoría de vehículo y un coche de referencia.** La persona confirma o corrige la elección. Si el vehículo es `desconocido`, el presupuesto usa el vehículo de menor coste del catálogo, como hacen las aseguradoras y los peritos; si en el taller el importe resulta mayor, se avisa a la aseguradora (decisión con el profesorado del 10 de noviembre). En un parte real la categoría es un dato obligatorio, así que este caso solo aparece en el prototipo con foto; cómo puede la persona elegir otro coche se fija en la spec de orquestación. Un fallo técnico de la consulta detiene el flujo. No se identifica la marca y el modelo reales por la foto.
 4. **Completar el contexto del siniestro:** vehículo elegido, taller, región, rol y demás datos necesarios; póliza cuando corresponda. El cálculo exige un `vehiculo_id` válido antes de empezar.
 5. **Calcular dos escenarios de reparación, cobertura e indemnización:** solo daños confirmados y confirmados más pendientes presupuestables. Las reglas y los importes proceden del cálculo determinista con el paquete sintético de Plexus Tech.
-6. **Recuperar pólizas y legislación con fuentes**, filtrando por póliza cuando proceda. Se compararán embeddings small y large; la planificación del RAG fija PostgreSQL/pgvector local y su evaluación con 25 preguntas.
+6. **Recuperar pólizas y legislación con fuentes**, filtrando por póliza cuando proceda, con PostgreSQL/pgvector local. Se compararon embeddings small y large con 25 preguntas y se mantiene small por coste.
 7. **Generar, comprobar, mostrar y descargar el informe Markdown.** Se distinguen los dos escenarios, las dudas y los límites de las fuentes; un importe inconsistente impide publicarlo.
 
-La [spec de orquestación](https://github.com/lvckss/piia2-26/pull/60) reúne el recorrido web, las confirmaciones y los errores. **Su diseño técnico y el ADR 0007 siguen como propuesta en revisión**: incluirlos en esta entrega no los da por aprobados ni habilita su implementación. Las specs de categoría y RAG ya tienen su planificación revisada; eso tampoco acredita que el código esté terminado.
+La [spec de orquestación](specs/34-orquestacion-web.md) reúne el recorrido web, las confirmaciones y los errores, con el [ADR 0007](docs/adr/0007-orquestacion-adk-web-efimera.md) aceptado. La demo integrada ([#117](https://github.com/lvckss/piia2-26/pull/117)) parte de detecciones exportadas; el recorrido con una imagen nueva y el detector real no está acreditado.
 
-Se incluye también la evaluación reproducible de las piezas: configuración, datos usados, calidad y limitaciones. El objetivo del proyecto completo es levantar la aplicación con un único Compose local. Esta rama incorpora `compose.yaml` para PostgreSQL compartida con pgvector, utilizada por el explorador y el RAG. **El Compose del conjunto completo sigue siendo una evolución de la #34, no un compromiso de la entrega.** No se indexa con servicios de pago al arrancar.
+Se incluye también la [evaluación de punta a punta](docs/evidencias/46-evaluacion-punta-a-punta.md): configuración, datos usados, resultados y limitaciones. El objetivo del proyecto completo es levantar la aplicación con un único Compose local, pero `compose.yaml` solo contiene PostgreSQL compartida con pgvector, utilizada por el explorador y el RAG. **El Compose del conjunto completo no está hecho** (AC-013 de la [#34](https://github.com/lvckss/piia2-26/issues/34)). No se indexa con servicios de pago al arrancar.
 
 Queda fuera del alcance:
 
@@ -94,9 +96,56 @@ Los vehículos, precios, tiempos de reparación y pólizas de Plexus Tech son **
 > [!IMPORTANT]
 > Trabajamos con vehículos, precios y pólizas sintéticos de Plexus Tech; la legislación es real. Las estimaciones son orientativas y requieren revisión humana. Una cita recuperada tampoco garantiza que una conclusión sea correcta.
 
+## Resultados
+
+Ejecución del **27 de noviembre** sobre 30 imágenes de CarDD, con el modelo de visión (`gpt-6-luna`) y el RAG reales y siniestros **sintéticos** sin relación con la foto ([evidencia completa](docs/evidencias/46-evaluacion-punta-a-punta.md)).
+
+| Comprobación automática, 30 imágenes | Resultado |
+|---|---|
+| Informes generados sin errores técnicos | 30 de 30 |
+| Informes con cifras que no salen del cálculo de costes | 0 |
+| Hallazgos confirmados / pendientes / fuera del coste | 94 / 3 / 137, de 234 |
+| Temas del RAG con pasajes | 38 de 38 |
+| Justificaciones generadas | 38 de 38 |
+| Informes iguales al repetir con las mismas entradas y la caché | 30 de 30 |
+
+| Revisión manual de 10 informes, una sola persona | Resultado |
+|---|---|
+| Daños confirmados correctos | 8 sí, 2 en parte |
+| Sin daño principal omitido o sin presupuestar | 7 de 10 |
+| Pieza y lado correctos | 9 de 10 |
+| Severidad correcta | 7 de 10 (subestimada en 3) |
+| Aritmética y cobertura de los importes | 10 de 10 |
+| Avisos de revisión humana suficientes | 7 de 10 |
+| Vehículo y su procedencia | 10 de 10 |
+| Texto del informe sin fallos | 0 de 10 |
+
+Además: justificaciones [fieles y pertinentes en 11 de 11](https://github.com/lvckss/piia2-26/issues/97#issuecomment-7239125068); recuperación [suficiente en 23 de 25 preguntas](https://github.com/lvckss/piia2-26/issues/32#issuecomment-7196320140) (revisión asistida, no independiente); y las comprobaciones sin clave [repetidas por otra persona](https://github.com/lvckss/piia2-26/issues/46#issuecomment-7276853744) sobre las salidas versionadas. Son indicios sobre una muestra pequeña, **no tasas de acierto**.
+
+## Limitaciones principales
+
+La lista completa, con el origen y la evidencia de cada una, está en [limitaciones](docs/limitaciones.md).
+
+- **Un daño que el detector no marca no llega al informe.**
+- **El modelo de visión cambia entre ejecuciones:** del 21 al 24 % de los hallazgos varía en algún campo con las mismas fotos.
+- **Se pueden presupuestar daños de otro vehículo** presente en la foto: en 001248, 211,79 € de 1.184,90 €.
+- **El vehículo queda como `desconocido` en 14 de 30 imágenes**; se usa entonces el de menor coste y el informe lo avisa.
+- **La herramienta de costes presupuesta una sola reparación por pieza**, elegida por severidad y no por alcance.
+- **La web es una demo** con detecciones exportadas; faltan el despliegue conjunto y parte de su verificación.
+- **Datos sintéticos y un solo revisor:** los importes son orientativos y no es una tasación.
+
 ## Primeros pasos
 
-Desde la raíz del repositorio de la asignatura:
+Para reproducir los 30 informes de las salidas versionadas, sin clave ni red, hace falta el paquete de datos de la empresa extraído en la raíz del repositorio (`piia2_paquete_datos/`, no versionado). Detalle en la [guía de informes](app/agentes/informes_reales/README.md).
+
+```bash
+cd entregas/cu-19-interpretacion-danos/app/agentes/informes_reales
+python evaluar_informes.py --repetir
+```
+
+La demo web se arranca siguiendo la [guía de la pestaña Peritaje](app/docs/peritaje-ui.md); necesita además las imágenes de CarDD, PostgreSQL y una clave propia.
+
+Para el resto de componentes, desde la raíz del repositorio de la asignatura:
 
 ```bash
 cd entregas/cu-19-interpretacion-danos
@@ -107,7 +156,7 @@ Para ejecutar los componentes, consulta [la guía de la aplicación](app/README.
 La preparación del dataset está en [la guía de CARDD](scripts/README.md).
 
 > [!TIP]
-> Si vienes a leer la Entrega 2, empieza por [ARCHITECTURE.md](ARCHITECTURE.md) y [las decisiones](decisions/). Las specs de abajo describen las funcionalidades; [docs/README.md](docs/README.md) reúne el material de apoyo.
+> Para revisar el proyecto, empieza por [ARCHITECTURE.md](ARCHITECTURE.md), [las decisiones](decisions/), la [evaluación](docs/evidencias/46-evaluacion-punta-a-punta.md) y las [limitaciones](docs/limitaciones.md). Las specs de abajo describen las funcionalidades; [docs/README.md](docs/README.md) reúne el material de apoyo.
 
 ## Equipo
 
@@ -126,17 +175,19 @@ La preparación del dataset está en [la guía de CARDD](scripts/README.md).
 cu-19-interpretacion-danos/
 ├── README.md        # visión del proyecto, alcance y equipo
 ├── ARCHITECTURE.md  # arquitectura de la solución: diagrama, componentes y flujo
-├── specs/           # funcionalidades y sus criterios de aceptación (la de orquestación, en revisión)
-├── decisions/       # ADRs de las decisiones de implementación (0001–0006)
+├── specs/           # funcionalidades y sus criterios de aceptación
+├── decisions/       # ADRs de las decisiones de implementación (0001–0009)
 ├── justfile         # comandos de desarrollo y preparación local
 ├── compose.yaml     # PostgreSQL compartida con pgvector; conjunto completo pendiente
 ├── scripts/         # preparación de PostgreSQL, CARDD y verificación de la entrega
-├── docs/            # registro de ADRs, workflow y material de apoyo
+├── docs/            # registro de ADRs, evidencias, limitaciones, workflow y apoyo
 │   ├── adr/
+│   ├── architecture/
+│   ├── evidencias/
 │   ├── guias/
 │   ├── historico/
 │   └── templates/
-└── app/             # código y documentación adjuntos como contexto
+└── app/             # código: agentes, backend, web y la base heredada de PIIA1
 ```
 
 </details>
@@ -156,7 +207,9 @@ Cada fichero explica qué construir, por qué, sus restricciones y los criterios
 | Costes y cobertura | [30-costes-cobertura.md](specs/30-costes-cobertura.md) | Dos escenarios de coste y su cobertura e indemnización orientativas. |
 | Recuperación documental y Agente 2 | [32-rag-normativa.md](specs/32-rag-normativa.md) | Fuentes de póliza/legislación, diagnóstico de recuperación y composición con costes. |
 | Informe de peritaje | [31-informe-peritaje.md](specs/31-informe-peritaje.md) | Markdown con cifras comprobadas y advertencias diferenciadas. |
-| Orquestación web | [34-orquestacion-web.md](https://github.com/lvckss/piia2-26/pull/60) | Recorrido foto → confirmación → informe; propuesta técnica en revisión. |
+| Equivalencias de reglas de coste | [88-equivalencias-reglas-coste.md](specs/88-equivalencias-reglas-coste.md) | Presupuestar con una regla equivalente declarada las combinaciones sin regla propia. |
+| Justificación de la normativa | [97-justificacion-llm-normativa.md](specs/97-justificacion-llm-normativa.md) | Explicar con un LLM los pasajes recuperados, con citas comprobadas. |
+| Orquestación web | [34-orquestacion-web.md](specs/34-orquestacion-web.md) | Recorrido foto → confirmación → informe; demo integrada, con criterios aún sin acreditar. |
 | Evaluación y trazabilidad | [evaluacion-trazabilidad.md](specs/evaluacion-trazabilidad.md) | Medidas reproducibles por componente y límites de la evaluación. |
 
 Para seguir la cadena principal, leer visión → categoría → costes → RAG → informe → orquestación. Confianza y evaluación describen cómo se controlan las dudas y cómo se comprobarán los resultados.
@@ -169,26 +222,30 @@ La [arquitectura](ARCHITECTURE.md) explica los componentes y el flujo de datos.
 Las decisiones de implementación están en [decisions/](decisions/).
 
 <details>
-<summary>Ver los seis ADR y su registro de aceptación</summary>
+<summary>Ver los nueve ADR y su estado</summary>
 
 - [ARCHITECTURE.md](ARCHITECTURE.md): diagrama, componentes y flujo de punta a punta de la solución.
 - [decisions/](decisions/): decisiones de implementación en el formato de la asignatura (copia de [docs/adr/](docs/adr/README.md), que conserva su historial de aceptación). Cada una recoge decisión, motivación, alternativas y referencias:
-  - [ADR 0001: Categoría del vehículo estimada por visión en el contrato del Agente 1](decisions/0001-categoria-vehiculo-contrato-agente1.md)
-  - [ADR 0002: Contrato JSON entre agentes, con todos los hallazgos y su nivel de confianza](decisions/0002-contrato-json-entre-agentes.md)
-  - [ADR 0003: API de OpenAI con la clave de la empresa como proveedor de modelos](decisions/0003-proveedor-openai-clave-empresa.md)
-  - [ADR 0004: Costes con la herramienta y los datos de la empresa, no con precios propios](decisions/0004-herramienta-costes-datos-empresa.md)
-  - [ADR 0005: Filtro previo por clase de las detecciones que se envían al modelo de visión](decisions/0005-filtro-previo-detecciones-por-clase.md)
-  - [ADR 0006: RAG con PostgreSQL, comparación de embeddings y estado de recuperación](decisions/0006-rag-postgresql-estado-recuperacion.md)
+  - [ADR 0001: Categoría del vehículo estimada por visión en el contrato del Agente 1](decisions/0001-categoria-vehiculo-contrato-agente1.md) — Aceptado
+  - [ADR 0002: Contrato JSON entre agentes, con todos los hallazgos y su nivel de confianza](decisions/0002-contrato-json-entre-agentes.md) — Aceptado
+  - [ADR 0003: API de OpenAI con la clave de la empresa como proveedor de modelos](decisions/0003-proveedor-openai-clave-empresa.md) — Aceptado
+  - [ADR 0004: Costes con la herramienta y los datos de la empresa, no con precios propios](decisions/0004-herramienta-costes-datos-empresa.md) — Aceptado
+  - [ADR 0005: Filtro previo por clase de las detecciones que se envían al modelo de visión](decisions/0005-filtro-previo-detecciones-por-clase.md) — Aceptado
+  - [ADR 0006: RAG con PostgreSQL, comparación de embeddings y estado de recuperación](decisions/0006-rag-postgresql-estado-recuperacion.md) — Aceptado
+  - [ADR 0007: Orquestación en Python directo, interfaz web y ejecuciones efímeras](decisions/0007-orquestacion-adk-web-efimera.md) — Aceptado
+  - [ADR 0008: Equivalencias versionadas para las combinaciones sin regla de coste](decisions/0008-equivalencias-reglas-coste.md) — Aceptado
+  - [ADR 0009: Justificación con un LLM de la normativa recuperada, en el Agente 2](decisions/0009-justificacion-llm-normativa.md) — Aceptado
 
 </details>
 
 ### Material de apoyo
 
 - [Índice de documentación](docs/README.md): decisiones, guías anteriores y mapa de documentos reubicados.
-- [Registro de ADRs](docs/adr/README.md): decisiones 0001–0006 aceptadas con su evidencia; el [ADR 0007](https://github.com/lvckss/piia2-26/pull/60) sigue Propuesto (PR #60).
+- [Registro de ADRs](docs/adr/README.md): decisiones 0001–0009 aceptadas; cada ADR conserva su evidencia de aceptación.
+- [Evaluación de punta a punta](docs/evidencias/46-evaluacion-punta-a-punta.md) y [limitaciones conocidas](docs/limitaciones.md).
 - [Workflow](docs/workflow.md) y [template de Spec](docs/templates/spec-template.md): procedimientos internos, no funcionalidades adicionales.
 - [Diseño previo multiagente](docs/piia2-arquitectura-multiagente.md), `docs/guias/` y `docs/historico/`: referencias de apoyo con sus decisiones y versiones históricas. Los contratos vigentes de esta entrega son los de `specs/`; una guía anterior no los sustituye.
-- [Aplicación](app/README.md): backend, frontend, ML, contenedores y agentes adjuntos. La documentación de cada componente identifica lo implementado y lo pendiente; el código adjunto no acredita una integración completa del flujo objetivo.
+- [Aplicación](app/README.md): backend, frontend, ML y contenedores; los [agentes](app/agentes/README.md) y la [pestaña Peritaje](app/docs/peritaje-ui.md) tienen su propia guía.
 
 ## Desarrollo y preparación local
 
@@ -221,4 +278,6 @@ y `just rag-query <presupuesto-USD> <pregunta> [poliza-id] [modelo]`;
 [uso y errores](app/agentes/agente_recuperacion/README.md#búsqueda-con-fuentes-y-filtro-por-póliza).
 Las comprobaciones están en la [evidencia de búsqueda](docs/evidencias/32-busqueda.md).
 Las recetas Just usan Linux/macOS/WSL; el README del RAG incluye equivalentes
-de PowerShell para Windows. `agente2()` y la evaluación de calidad siguen pendientes.
+de PowerShell para Windows. `agente2()` compone costes, recuperación y
+justificaciones; la [revisión de las 25 preguntas](https://github.com/lvckss/piia2-26/issues/32#issuecomment-7196320140)
+fue asistida, no independiente.
