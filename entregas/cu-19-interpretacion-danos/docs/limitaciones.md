@@ -15,7 +15,7 @@ Cada limitación consta con su origen, porque no todas son nuestras:
 | Limitación | Evidencia | Efecto en el informe |
 |---|---|---|
 | Un daño que PIIA 1 no marca no llega al informe | En `dent`, `scratch` y `crack`, ni con las 5 mejores detecciones por imagen se recupera más del 26 %, 25 % y 48 % de los daños anotados ([ADR 0005](adr/0005-filtro-previo-detecciones-por-clase.md)) | El informe lo avisa («solo se analizan los daños detectados»). En la revisión definitiva falta un daño principal o su presupuesto en 3 de 10 informes (003478, 001248 y 003637; en 003637 los arañazos se detectan pero no se presupuestan) |
-| Varias detecciones de un mismo daño | Tres detecciones del mismo parabrisas en 1281 y 3806; también en 2859 y 1248 | **Mejorado en la [#118](https://github.com/lvckss/piia2-26/pull/118):** los confirmados de la misma pieza y la misma reparación van en una fila (en 1281, las tres en una). Los pendientes no se agrupan, porque cada uno lleva su motivo. **El coste nunca se duplicó**: en las salidas versionadas, en 1281 son 203,22 € con las tres detecciones y con una |
+| Varias detecciones de un mismo daño | Tres detecciones del mismo parabrisas en 1281 y 3806; también en 2859 y 1248 | **Mejorado en la [#118](https://github.com/lvckss/piia2-26/pull/118):** los confirmados de la misma pieza y la misma reparación van en una fila (en 1281, las tres en una). Los pendientes no se agrupan, porque cada uno lleva su motivo. **El coste nunca se duplicó**: en las salidas versionadas, en 1281 son 365,84 € sin IVA (442,67 € con IVA) con las tres detecciones y con una |
 
 ## Modelo de visión
 

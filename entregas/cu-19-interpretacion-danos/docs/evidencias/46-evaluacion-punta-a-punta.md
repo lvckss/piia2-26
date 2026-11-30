@@ -117,7 +117,7 @@ La lista completa del sistema está en [limitaciones](../limitaciones.md). **Can
 
 ## AC-007 — Repetición por otra persona
 
-**Pendiente.** Falta que una persona distinta de quien documentó el comando lo ejecute y registre quién, en qué equipo y con qué datos. Sin clave ni red, desde `app/agentes/informes_reales/`:
+**Hecho** el 2026-11-30 por Víctor (Vija97), distinto de quien documentó el comando, en un MacBook `arm64` con macOS 26.5.1 y Python 3.12.16 (y 3.11.18, mismo resultado), con `main` `66942ac`. Sin clave ni red, desde `app/agentes/informes_reales/`, con las salidas versionadas del Agente 1 (no las regeneradas el 27-nov): 30 de 30 informes, 0 errores, 0 cifras ajenas y, con `--repetir`, 30 de 30 iguales. Detalle en la [#46](https://github.com/lvckss/piia2-26/issues/46#issuecomment-7276853744).
 
 ```sh
 python evaluar_informes.py
