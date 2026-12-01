@@ -80,10 +80,19 @@ server/index.ts
 Rutas principales:
 
 ```text
-/images
-/instances
-/sam3
+GET          /api/images
+GET          /api/images/:id
+GET          /api/instances
+GET          /api/catalogos
+POST, DELETE /api/peritajes
+GET, DELETE  /api/peritajes/:id
+POST         /api/peritajes/:id/informe
+GET          /api/peritajes/:id/informe.md
 ```
+
+Las imágenes del explorador se sirven en `/dataset/*`. Las rutas de catálogos y
+peritajes reenvían la petición al orquestador (`ORQUESTADOR_URL`, por defecto
+`http://127.0.0.1:8004`), que debe estar en marcha.
 
 ## Frontend
 
