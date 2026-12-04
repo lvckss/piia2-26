@@ -5,9 +5,11 @@ La puerta de entrada es el [README del proyecto](../README.md). Las
 [arquitectura](../ARCHITECTURE.md) y los [ADRs](../decisions/) son la Entrega 2. Este
 directorio reúne sus decisiones y antecedentes.
 
-- [Registro de ADRs](adr/README.md): 0001–0006 aceptados con sus revisiones;
-  [0007 de orquestación](https://github.com/lvckss/piia2-26/pull/60), Propuesto (PR #60). [`decisions/`](../decisions/) es la
-  copia de 0001–0006 en el formato de la asignatura.
+- [Registro de ADRs](adr/README.md): 0001–0009 aceptados; cada ADR conserva su
+  evidencia de aceptación. [`decisions/`](../decisions/) es la copia de esos
+  nueve en el formato de la asignatura.
+- [Evaluación de punta a punta](evidencias/46-evaluacion-punta-a-punta.md): la
+  ejecución sobre 30 imágenes y la revisión manual de 10 informes.
 - [Limitaciones conocidas](limitaciones.md): qué no hace bien el sistema, con su origen y las cifras medidas.
 - [Workflow](workflow.md), [template de Spec](templates/spec-template.md) y
   [template de ADR](adr/template.md): procedimientos del equipo.
@@ -37,10 +39,10 @@ reorganización no acepta diseños nuevos ni elimina gates de implementación; l
 metadatos de aceptación se refieren a las versiones citadas, no atribuyen una
 aprobación nueva a esta edición documental de la entrega.
 
-La definición funcional de la web está incluida como propuesta. Siguen pendientes
-la revisión de #34/ADR 0007, el formato compartido de procedencia del vehículo y
-su adaptación al informe. El proyecto no se declara listo para implementar esos
-contratos por haberlos presentado en la asignatura.
+La [spec de orquestación web](../specs/34-orquestacion-web.md) y el
+[ADR 0007](adr/0007-orquestacion-adk-web-efimera.md) están aceptados, y la demo
+web está integrada. Parte de sus criterios sigue sin acreditar: ver
+[limitaciones](limitaciones.md#web-de-peritaje-34).
 
 Las rutas `docs/polizas_sinteticas/` y `docs/legal/` del paquete de Plexus no
 pertenecen a esta carpeta y se mantienen sin cambios. Los documentos de workflow
