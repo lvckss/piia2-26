@@ -215,6 +215,10 @@ def install(args):
 
 
 def main():
+    if sys.version_info < (3, 11):
+        print("Error: CARDD necesita Python 3.11 o posterior. Ejecuta el comando con esa versión.",
+              file=sys.stderr)
+        return 1
     metadata = json.loads(METADATA.read_text(encoding="utf-8"))
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group()
