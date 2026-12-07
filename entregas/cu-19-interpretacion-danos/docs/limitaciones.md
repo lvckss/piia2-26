@@ -64,7 +64,7 @@ La demo web ([#117](https://github.com/lvckss/piia2-26/pull/117)) está integrad
 | Despliegue conjunto (AC-013) | Compose con todos los servicios, preparación, salud y reinicio. Hoy `compose.yaml` solo tiene PostgreSQL |
 | Integración real documentada (AC-014) | Tabla de 3 a 5 imágenes identificadas y leídas, con configuración y resultados. La validación de varias imágenes no anotó sus IDs |
 | Imagen nueva | El recorrido foto → detector real → agentes → informe no está acreditado; la demo documental lo deja aparte |
-| Limpieza tras una caída (AC-012) | Evidencia de que los temporales se retiran al reiniciar tras una terminación abrupta |
+| Limpieza tras una caída (AC-012) | La [comprobación sintética del 7-dic](evidencias/34-revision-pendientes.md) deja 2 archivos antes y 2 después de crear otro `Workflow` y ejecutar su limpieza. Falta retirar los temporales huérfanos; el descarte y el apagado ordenado no resuelven ese caso |
 | RAG real en la web | La integración de la web con el RAG autorizado y la cobertura final del servidor |
 
 ## Datos y método
