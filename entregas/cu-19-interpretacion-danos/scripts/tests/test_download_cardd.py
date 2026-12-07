@@ -9,6 +9,7 @@ import functools
 import hashlib
 import http.server
 import io
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -19,6 +20,7 @@ import tarfile
 import tempfile
 import threading
 import unittest
+from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -78,6 +80,21 @@ class DownloadCarddTests(unittest.TestCase):
         for name, data in self.files.items():
             self.assertEqual((self.destination / name).read_bytes(), data)
         self.assertTrue((self.destination / ".cardd-install.json").is_file())
+
+    def test_AC005_unsupported_python_reports_prerequisite_before_creating_destination(self):
+        # Observación aceptada: PR #65 discussion_r4392246354; prerrequisitos AC-005/007.
+        spec = importlib.util.spec_from_file_location("cardd_version_check", SCRIPT)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        error = io.StringIO()
+        with mock.patch.object(module.sys, "version_info", (3, 10, 9)), \
+             mock.patch.object(module.sys, "argv", [str(SCRIPT), "--archive", str(self.archive),
+                 "--sha256", self.sha, "--destination", str(self.destination)]), \
+             mock.patch.object(module.sys, "stderr", error):
+            code = module.main()
+        self.assertNotEqual(code, 0)
+        self.assertIn("Python 3.11", error.getvalue())
+        self.assertFalse(self.destination.exists())
 
     def test_AC001_http_archive_is_downloaded_and_verified(self):
         class Handler(http.server.SimpleHTTPRequestHandler):

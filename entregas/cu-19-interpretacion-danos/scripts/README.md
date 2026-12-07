@@ -27,7 +27,7 @@ permanecen en cada copia local. No hay que añadirlas con `git add -f`.
 
 ## Descargar desde Google Drive
 
-Con [Just](https://just.systems/) y Python 3.11+ con `venv`, el atajo desde
+En Linux/macOS o WSL, con [Just](https://just.systems/) y Python 3.11+ con `venv`, el atajo desde
 la raíz o cualquier subcarpeta del proyecto es:
 
 ```bash
@@ -72,6 +72,26 @@ Usa un enlace de archivo; los enlaces de carpeta no se admiten.
 Para URLs HTTP(S) directas basta `python3`, sin instalar `gdown`.
 
 Referencia de la dependencia y sus opciones: [gdown v5.2.0](https://github.com/wkentaro/gdown/tree/v5.2.0).
+
+## Windows nativo (PowerShell)
+
+La receta `just cardd` utiliza rutas y shell POSIX y se documenta para Linux,
+macOS o WSL. En Windows nativo usa el descargador directamente desde la carpeta
+del caso, con Python 3.11 o posterior. `py -3` debe seleccionar una versión compatible:
+
+```powershell
+py -3 -m venv .venv-cardd
+& .\.venv-cardd\Scripts\python.exe -m pip install -r scripts/requirements-cardd.txt
+# CARDD_URL: enlace de archivo facilitado por el responsable autorizado del paquete
+& .\.venv-cardd\Scripts\python.exe scripts/download_cardd.py --url $env:CARDD_URL
+# Alternativa con el archivo local, sin acceso a Drive:
+& .\.venv-cardd\Scripts\python.exe scripts/download_cardd.py --archive C:\datos\cardd-dataset-v1.tar.gz
+```
+
+No hace falta activar el entorno ni cambiar la política de ejecución de PowerShell.
+El CLI rechaza Python anterior a 3.11 con un mensaje claro antes de crear el destino
+o descargar. La comprobación de ese error simula la versión: no equivale a ejecutar
+Python antiguo ni esta guía en Windows; los tests nativos previos siguen en #65.
 
 ## Usar el paquete ya descargado
 
