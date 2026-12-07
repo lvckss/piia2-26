@@ -670,7 +670,7 @@ frontera necesita su verificación, y la integración aún tiene trabajo pendien
 | Costes | [#59][pr59] documenta tests y evaluación frente a siniestros sintéticos. | Reproduce el entorno sintético, no una tasación real. |
 | ADK | [Prueba #33](app/agentes/orquestador/README.md): una tool real invocada una vez y `1233.55` conservado. | No prueba los tres agentes, RAG, web ni el flujo completo. |
 | Recuperación | Benchmark de 25 preguntas, 16 de póliza y 9 legales: small/large 23/25 y referencia directa 16/16 en pólizas. | Revisión asistida; benchmark conocido, sin garantía de generalización. Cierre global de #32 pendiente. |
-| Informe | [#31](specs/31-informe-peritaje.md) y #75 integran ejemplos, bordes y comprobación monetaria restringida. | No acredita el cableado web ni las ampliaciones abiertas de #102/#103. |
+| Informe | [#31](specs/31-informe-peritaje.md), #75 y sus ampliaciones integran Markdown, equivalencias, justificaciones y comprobación monetaria. | Las pruebas por componente y el cableado de #117 no sustituyen la muestra web completa. |
 | Integración | [#34][orq-spec] prevé 3–5 casos reales del recorrido web; [#46][i46] la evaluación global. | No se han ejecutado como parte de esta documentación. |
 
 ### Qué acreditó exactamente ADK
@@ -752,9 +752,9 @@ origen del reparto y los contratos. Las guías de
 [ADK](https://github.com/lvckss/piia2-26/blob/8a38e02310f8cb3b5e2994684715fe34dfee4613/entregas/cu-19-interpretacion-danos/specs/integracion-adk-guia.md) contienen referencias y ejemplos de desarrollo.
 Su código ilustrativo no equivale a implementación integrada.
 
-El [README del caso](README.md) describe la categoría retomada y el estado del
-hito, sin presentar la nueva UI como entregada. La ampliación desde una foto subida
-está registrada en [#34][scope34] y descrita en [#60][orq-spec].
+El [README del caso](README.md) describe la demo web integrada, los resultados y
+las limitaciones actuales. El recorrido con imagen nueva sigue registrado en
+[#34][scope34] y [#60][orq-spec], sin acreditarse por la demo exportada.
 
 ## 12 · Verificación pendiente y mapa del repositorio
 
@@ -764,7 +764,7 @@ está registrada en [#34][scope34] y descrita en [#60][orq-spec].
 | Compose del conjunto #34 AC-013 | Servicios, preparación, salud y reinicio verificados desde entorno limpio. |
 | Muestra web #34 AC-014 | 3–5 imágenes identificadas e informes leídos, configuración, cifras, advertencias y uso disponible. |
 | Imagen nueva y detector real | Recorrido independiente del modo exportado, con componentes/versiones identificados. |
-| Limpieza tras caída #34 AC-012 | Prueba observable tras terminación abrupta; no se sustituye por descarte/apagado ordenado. |
+| Limpieza tras caída #34 AC-012 | La [prueba sintética](docs/evidencias/34-revision-pendientes.md) conserva dos temporales huérfanos. Falta su retirada al reiniciar; descarte/apagado ordenado no resuelven ese caso. |
 | RAG autorizado en la web | Integración final del recorrido web; benchmark y pruebas de componentes no lo sustituyen. |
 
 Los pendientes y límites se conservan sin rebajar AC ni presentar una ejecución
