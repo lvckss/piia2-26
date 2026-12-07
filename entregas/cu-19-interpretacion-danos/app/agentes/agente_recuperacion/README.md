@@ -5,7 +5,7 @@ Dos piezas en esta carpeta, con dos responsables y un único punto de contacto.
 | Pieza | Responsable | Guía |
 |---|---|---|
 | **Costes y cobertura**: convierte los hallazgos del Agente 1 en dos presupuestos con la tool de la empresa (`piia2_paquete_datos/scripts/estimar_coste.py`) y calcula pérdida total, cobertura e indemnización. Fichero: `costes_y_cobertura.py`. | Víctor | [`agente2-costes-cobertura-guia.md`](../../../docs/guias/agente2-costes-cobertura-guia.md) |
-| **Normativa (RAG)**: PostgreSQL/pgvector compartida con el explorador. Indexado y búsqueda de pólizas y legislación; evaluación de 25 preguntas pendiente. | Lucas | [Spec 32](../../../specs/32-rag-normativa.md) |
+| **Normativa (RAG)**: PostgreSQL/pgvector compartida con el explorador. Indexado, búsqueda y composición; benchmark asistido de 25 preguntas y reproducción offline. | Lucas | [Spec 32](../../../specs/32-rag-normativa.md) |
 
 **Punto de contacto:** `buscar_normativa(pregunta, k=4, poliza_id="") -> [{"tema", "extracto", "fuente"}]`
 (la escribe Lucas y rellena el campo `normativa` de la salida de Víctor).
@@ -15,7 +15,7 @@ Datos de entrada y salida de ejemplo: `../ejemplos_contrato/`.
 Los documentos, fragmentos, vectores y generaciones se guardan en el esquema
 `rag` de la misma PostgreSQL Docker del explorador. No se utiliza ChromaDB.
 Ya están implementados el indexado, `buscar_normativa()` y la composición
-`agente2()`. La evaluación de calidad sigue pendiente. La spec v1.7 para AC-007
+`agente2()`. La evaluación asistida de calidad alcanza 23/25 con ambos modelos; ver «Evaluación y reproducción offline». La spec v1.7 para AC-007
 ya está revisada e integrada en `main` mediante
 [#80](https://github.com/lvckss/piia2-26/pull/80); la composición aplica esas reglas.
 
@@ -121,7 +121,7 @@ fragmentos = buscar_normativa("Responsabilidad civil del asegurador", k=4)
 
 Para ejecutarla se configuran `DATABASE_URL`, `OPENAI_API_KEY`,
 `RAG_QUERY_EXECUTE=1`, `RAG_QUERY_MAX_COST_USD` y opcionalmente `RAG_MODEL=small`
-o `large` (small por defecto provisional). El límite es **por invocación**;
+o `large` (small, seleccionado por coste en el empate de calidad). El límite es **por invocación**;
 no controla todo el gasto de una aplicación. Un consumidor con varias
 consultas puede reutilizar `NormativaRetriever` con un único cliente
 `OpenAIEmbeddings(SpendingBudget(limite_total))` para compartir presupuesto.
@@ -172,7 +172,45 @@ los vectores guardados y consulta la base en modo de solo lectura.
 conclusión. Se conserva el protocolo v1, incluidos los fragmentos cortos de
 tablas legales señalados en revisión. No se filtran silenciosamente antes de
 medir la referencia inicial. Cualquier mejora requiere versionar el experimento
-y comparar ambos modelos; sigue pendiente el objetivo de 23/25.
+y comparar ambos modelos. El benchmark asistido ya alcanza 23/25; no demuestra generalización.
+
+## Evaluación y reproducción offline
+
+Plan: [Spec 32 v1.7, AC-009–011 y AC-014](../../../specs/32-rag-normativa.md).
+El [registro del 26-nov](https://github.com/lvckss/piia2-26/issues/32#issuecomment-7196320140)
+conserva **23/25** suficientes tanto con small como con large, hit@4 de 25/25 y
+fallos 24/25. La referencia directa alcanza **16/16** en pólizas; las nueve legales
+no le aplican. Se selecciona **small** por menor coste en el empate de calidad.
+Es revisión asistida por Codex con criterio aceptado por Lucas; no una lectura
+humana independiente de las 25 preguntas. No se exige llegar a 24/25.
+
+`evaluar_rag.py` reproduce las métricas de los resultados/juicios conservados y
+recalcula la referencia directa, sin BD, clave ni llamadas al proveedor. La
+referencia selecciona producto y secciones solo desde pregunta/catálogo: el gold
+se usa después para puntuar. El replay no recupera de nuevo del índice ni genera
+juicios semánticos; rechaza corpus, protocolo, preguntas o k distintos del snapshot.
+
+Desde la carpeta del caso, con Python 3.11+ y la copia del paquete original:
+
+```sh
+python3 app/agentes/agente_recuperacion/probar_evaluacion_rag.py -v
+python3 app/agentes/agente_recuperacion/evaluar_rag.py \
+  --evidence .cache-rag/revision-humana-2026-11-26 \
+  --package /ruta/piia2_paquete_datos \
+  --output .cache-rag/revision-humana-2026-11-26/replay.json
+```
+
+Para otro equipo hacen falta `resultados.json`, `juicios-humanos.json` y
+`mapa_estrategias.json` de esa carpeta local, además del mismo corpus/CSV del
+paquete. Esas copias no están en Git: sin ellas el comando no puede reproducir la
+revisión y no reconstruye ni inventa sus juicios. `vectores-small/large.json`
+permiten repetir la recuperación con el índice, pero no se necesitan para el replay.
+La salida distingue coste API cero de la referencia y su tiempo actual del
+indexado/recuperación históricos. Los límites de tiempos, costes y método de esos
+resultados siguen en el registro original y [evidencia de indexado](../../../docs/evidencias/32-indexado.md).
+
+El cierre conserva la comprobación de entorno y aceptación final de la Issue;
+reproducir el recuento no declara toda su DoD satisfecha.
 
 ## Pruebas del indexado y la búsqueda
 
@@ -192,7 +230,7 @@ La referencia es `specs/32-rag-normativa.md` + cada ID AC en el nombre del test.
 
 Para solo las pruebas sin base, se puede ejecutar `probar_indexado.py` sin
 `--postgres`: omite las siete de integración, que no se presentan como superadas.
-La calidad 23/25 y las pruebas de composición no se acreditan con estas pruebas.
+Estas suites de indexado/búsqueda no acreditan por sí solas la calidad 23/25 ni sustituyen las pruebas de composición.
 
 Para ejecutar solo la suite de búsqueda con base desechable:
 
