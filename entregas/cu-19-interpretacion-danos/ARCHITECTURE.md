@@ -760,7 +760,7 @@ las limitaciones actuales. El recorrido con imagen nueva sigue registrado en
 
 | Pendiente | Evidencia que falta |
 |---|---|
-| Cierre RAG #32 | Completar trazabilidad de evaluador/referencia, entorno reproducible y documentación; aceptación final. No falta subir de 23 a 24/25. |
+| Cierre RAG #32 | Evaluador/referencia y entorno del componente verificados en el perfil de la [evidencia de cierre](docs/evidencias/32-cierre-verificacion.md). Aceptación final e integración humanas pendientes; no falta subir de 23 a 24/25. |
 | Compose del conjunto #34 AC-013 | Servicios, preparación, salud y reinicio verificados desde entorno limpio. |
 | Muestra web #34 AC-014 | 3–5 imágenes identificadas e informes leídos, configuración, cifras, advertencias y uso disponible. |
 | Imagen nueva y detector real | Recorrido independiente del modo exportado, con componentes/versiones identificados. |

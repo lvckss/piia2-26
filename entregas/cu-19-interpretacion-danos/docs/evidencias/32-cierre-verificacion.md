@@ -1,7 +1,7 @@
 # Verificación de cierre RAG · 7 de diciembre de 2026
 
 Plan: [Spec 32 v1.7](../../specs/32-rag-normativa.md), AC-009/014 y
-parte de AC-013. Continuación correctora desde `main` `180bec7`, registrada en
+AC-013 en el perfil comprobado. Continuación correctora desde `main` `180bec7`, registrada en
 [#32](https://github.com/lvckss/piia2-26/issues/32#issuecomment-7480502926).
 REUSE_ADR: ADR 0006 Aceptado; no cambia el buscador productivo, corpus ni protocolo.
 
@@ -72,9 +72,53 @@ Corpus SHA-256:
 `f493d6494e41c24c43b127a37e1930d6e19e4fd0426520b190be7f129189cb5c`.
 Los vectores de consulta son los conservados en la revisión del 26-nov.
 
-**Límite de AC-013:** destino PostgreSQL limpio y persistencia/consulta acreditados
-para small con vectores reales reutilizados. El paquete se leyó desde el
-anfitrión: no se comprobó el montaje documental de lectura dentro de un servicio
-RAG contenedorizado ni una instalación de todos los servicios desde cero. El
-Compose global sigue en #34. La aceptación final y esta parte restante del
-entorno impiden declarar toda la DoD de #32 satisfecha.
+Esta primera comprobación leía el paquete desde el anfitrión y no acreditaba
+el montaje documental. La comprobación complementaria siguiente cierra ese gap.
+
+## Componente Python y montajes de lectura: comprobación complementaria
+
+El comprobador entregado en
+[`probar_entorno_compose.py`](../../app/agentes/agente_recuperacion/probar_entorno_compose.py)
+crea un override temporal del mismo Compose con un proceso Python que ejecuta
+los módulos RAG reales. El destino PostgreSQL empieza sin schema RAG; código,
+dependencias, vocabulario preparado y `docs/`/`data/` del paquete se montan en
+solo lectura. Los subdirectorios se resuelven antes de montar para admitir los
+enlaces del paquete local hacia `datos/`. No modifica el Compose de producto.
+
+Desde la carpeta del caso, después de `just rag-setup`, con el índice original
+preparado en `DATABASE_URL`, paquete y vectores de consulta de la revisión:
+
+```sh
+.venv-rag/bin/python app/agentes/agente_recuperacion/probar_entorno_compose.py \
+  --execute --package /ruta/piia2_paquete_datos \
+  --evidence .cache-rag/revision-humana-2026-11-26 \
+  --output .cache-rag/revision-humana-2026-11-26/compose-check.json
+```
+
+`--execute` autoriza únicamente el proyecto Docker temporal. Sin él no crea
+recursos. El comprobador no recibe clave de OpenAI en el contenedor y usa
+vectores ya guardados; la base original solo se abre en modo de lectura.
+
+Resultado del proyecto `cu19-close32-c1524293`:
+
+| Comprobación | Resultado |
+|---|---|
+| Perfil | Linux; anfitrión Python 3.12.4; contenedor Python 3.12.16; PostgreSQL 18.6 / pgvector 0.8.7. |
+| Imagen Python observada | `python:3.12-slim`, digest `sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016`. |
+| Montajes | `/package/docs` y `/package/data` verificados `ro` en `/proc/mounts`, antes y después de recrear. |
+| Preparación e indexado explícitos | 11 documentos y 2.032 fragmentos desde el paquete montado; 1.981 vectores small reutilizados. Arranque de PostgreSQL sin índice previo; no indexado implícito. |
+| Consulta | Primera pregunta real y su vector guardado; tema, extracto y fuente idénticos al snapshot. |
+| Idempotencia | Segundo indexado con `embedder=None`: cero llamadas y cero vectores adicionales. |
+| Recreación y persistencia | ID de contenedor PostgreSQL distinto, volumen conservado; consulta idéntica y 2.032 fragmentos. |
+| Proveedor y origen | Cero llamadas nuevas; generaciones activas de la base original sin cambios. |
+| Limpieza | Contenedores, red y volumen exclusivos de la prueba eliminados; temporales locales retirados. |
+
+Esto acredita la parte propia de AC-013: preparación, montaje de lectura,
+configuración por entorno, consulta y persistencia del componente en el perfil
+identificado. Requiere las dependencias y vectores originales preparados; no
+prueba una generación nueva de embeddings ni sustituye el despliegue global de
+#34. Windows/macOS no se ejecutaron en esta comprobación Linux.
+
+La revisión/aceptación e integración humanas de esta continuación siguen
+pendientes antes de declarar la DoD final. Los checks técnicos anteriores no
+constituyen por sí solos aprobación ni integración de la PR.

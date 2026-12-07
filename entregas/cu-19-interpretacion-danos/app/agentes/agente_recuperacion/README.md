@@ -209,8 +209,32 @@ La salida distingue coste API cero de la referencia y su tiempo actual del
 indexado/recuperación históricos. Los límites de tiempos, costes y método de esos
 resultados siguen en el registro original y [evidencia de indexado](../../../docs/evidencias/32-indexado.md).
 
-El cierre conserva la comprobación de entorno y aceptación final de la Issue;
-reproducir el recuento no declara toda su DoD satisfecha.
+### Verificar el entorno Compose con documentos de lectura
+
+En Linux, después de `just rag-setup`, con el paquete, los vectores guardados y
+el índice original preparado en `DATABASE_URL`, se puede verificar la parte RAG
+en un proyecto Compose temporal sin alterar la base del equipo:
+
+```sh
+.venv-rag/bin/python app/agentes/agente_recuperacion/probar_entorno_compose.py \
+  --execute --package /ruta/piia2_paquete_datos \
+  --evidence .cache-rag/revision-humana-2026-11-26 \
+  --output .cache-rag/revision-humana-2026-11-26/compose-check.json
+```
+
+El flag autoriza crear y eliminar los contenedores, red y volumen exclusivos de
+la prueba. El índice original solo se lee; no se usan claves ni se generan
+embeddings. El componente Python lee el paquete montado en solo lectura,
+indexa small con vectores guardados y compara una consulta antes/después de
+recrear PostgreSQL. El resultado registra versiones y digest de imagen; no se
+presenta como despliegue de todo el producto ni como prueba en Windows/macOS.
+Preparar el vocabulario de tiktoken es parte de `rag-setup`; se reutiliza sin
+descargarlo durante la consulta.
+
+La [evidencia de cierre](../../../docs/evidencias/32-cierre-verificacion.md)
+recoge los resultados de ambos comandos, sus límites y la verificación de
+persistencia. La aceptación final e integración humanas siguen siendo
+requisitos separados antes de acreditar toda la DoD de la Issue.
 
 ## Pruebas del indexado y la búsqueda
 
